@@ -395,6 +395,13 @@
   });
 
   function track(name) { try { if (window.goatcounter && window.goatcounter.count) window.goatcounter.count({ path: name, title: name, event: true }); } catch (e) {} }
+  // 遊んだ回数と人数を数える（Firebase の stats/{ゲーム}：p＝回数・u＝はじめて遊んだ端末の数。ROBIT のサイトに出す・2026-12-21・本人）。公開サイトだけ・開発者とテスターの端末は数えない
+  const playCount = (g) => { try {
+    if (!/(^|\.)robit-devworks\.(com|github\.io)$/.test(location.hostname) || localStorage.getItem('skipgc') === 't' || localStorage.getItem('destroy-go-dev') === '1' || localStorage.getItem('destroy-go-tester') === '1') return;
+    const U = 'https://destroy-go-default-rtdb.asia-southeast1.firebasedatabase.app/stats/' + g + '/', inc = JSON.stringify({ '.sv': { increment: 1 } });
+    const put = (k) => fetch(U + k + '.json', { method: 'PUT', body: inc, keepalive: true }).catch(() => {});
+    put('p'); const k = 'robit-played-' + g; if (!localStorage.getItem(k)) { localStorage.setItem(k, '1'); put('u'); }
+  } catch (e) {} };
   // 作者の X・YouTube・実況（どの画面で押したかも数える）
   // 作者の実況の動画（2026-11-21・本人：YouTube に投稿した本編）
   const JIKKYO_URL = 'https://youtu.be/DOE8YIUp59M';
@@ -790,7 +797,8 @@
     $('o-story').hidden = true; pops = []; shown = false; myPhase = herPhase = 0;
     $('o-title').hidden = true; $('o-result').hidden = true;
     playing = true; hud(); // again・pause は数えない（結末の数で分かる。GoatCounter の記録を減らす・2026-11-23・本人）
-    if (!startCounted) { startCounted = true; track('start'); } // start は 1 回開いたうちの最初の 1 回だけ数える（遊びはじめた人の割合が分かるように・2026-11-24・本人）
+    if (!startCounted) { startCounted = true; track('start'); }
+    playCount('oikoshitai'); // start は 1 回開いたうちの最初の 1 回だけ数える（遊びはじめた人の割合が分かるように・2026-11-24・本人）
     // 最初の 1 回だけ「前の人を追いこそう！」（同じマンションで終わる人が多かったので・2026-11-23・本人）
     { let first = false; try { first = !story && !localStorage.getItem(GUIDE_KEY); if (first) localStorage.setItem(GUIDE_KEY, '1'); } catch (e) {} const gd = $('guide'); gd.hidden = true; if (first) { void gd.offsetWidth; gd.hidden = false; } }
   }
